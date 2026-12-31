@@ -1,0 +1,389 @@
+/* EVA-UI · EMERGENCY TAKEOVER (EvaEmergency)
+   A flat-top honeycomb of EvaEmergencyHex tiles (▲ / the word level / ▼) that
+   pops on plate by plate in a sweep across black, each plate throwing red
+   halation, until the gutters glow dark red. Then the wall holds, breathes or
+   blinks. Opens in the top layer through the SDK AlertDialog, rendered in
+   place, so it stays inside .eu-shell and takes the theme tokens.
+   Original look first, then the FUI overrides under .eu-shell[data-fui]. */
+
+/* ------------------------------------------------- the tile (EvaEmergencyHex) */
+.eu-hex {
+  --hex-fill: #ff2214;
+  --hex-strike: #fff3ee;
+  --hex-ink: #120100;
+  display: block;
+  overflow: visible;
+}
+.eu-hex[data-tone="amber"] { --hex-fill: #ff9a1a; --hex-strike: #ffe0b0; }
+.eu-hex[data-tone="grey"] { --hex-fill: #9a9a9a; --hex-strike: #e6e6e6; }
+.eu-hex-plate {
+  fill: var(--hex-fill);
+}
+.eu-hex-mark {
+  fill: var(--hex-ink);
+}
+.eu-hex-word {
+  fill: var(--hex-ink);
+  font-family: var(--eva-wide), "Arial Black", sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+}
+/* film grain: grey noise in hard-light, so it both darkens and lifts the
+   plate, and lifts specks out of the black ink, without moving the hue */
+.eu-hex-grain {
+  mix-blend-mode: hard-light;
+  opacity: var(--hex-grain);
+  pointer-events: none;
+}
+/* the tile arrives once, overexposed, and settles to its fill; it never
+   goes dark again. In a wall each tile waits for its turn */
+.eu-hex[data-ignite] .eu-hex-plate {
+  animation: eu-hex-strike 220ms cubic-bezier(0.23, 1, 0.32, 1) var(--emg-d, 0ms) both;
+}
+@keyframes eu-hex-strike {
+  from { fill: var(--hex-strike); }
+  to { fill: var(--hex-fill); }
+}
+
+.eu-emg {
+  --emg-gutter: #5e0905;
+  --emg-bloom: rgba(255, 64, 44, 0.7);
+  --emg-bloom-far: rgba(255, 52, 34, 0.32);
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--eu-ink);
+  outline: none;
+  transition: opacity 110ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.eu-emg::backdrop {
+  background: #000;
+}
+.eu-emg[data-ending-style] {
+  opacity: 0;
+}
+/* the SDK waits for running animations before unmounting; the wall's are
+   infinite, so freeze it lit for the fade out */
+.eu-emg[data-ending-style] :is(.eu-emg-wall, .eu-emg-tile, .eu-hex-plate, .eu-emg-dock),
+.eu-emg[data-ending-style] .eu-emg-wall::before {
+  animation: none;
+}
+.eu-emg[data-ending-style] .eu-emg-tile { opacity: var(--emg-hi); }
+.eu-emg[data-ending-style] .eu-emg-wall::before { opacity: 1; }
+.eu-emg[data-ending-style] .eu-emg-dock { opacity: 1; transform: none; }
+
+/* ---------------------------------------------------------------- the wall */
+.eu-emg-wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* the gutters: black at first, then dark red as the lit plates crowd in */
+.eu-emg-wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 90% at 60% 50%, rgba(120, 16, 10, 0.6), transparent 85%),
+    var(--emg-gutter);
+  opacity: 0;
+  animation: eu-emg-haze var(--emg-full) cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.eu-emg-tile {
+  position: absolute;
+  opacity: 0;
+  filter: drop-shadow(0 0 7px var(--emg-bloom)) drop-shadow(0 0 30px var(--emg-bloom-far));
+  /* a plate is off, then on: one hard cut, no flicker */
+  animation: eu-emg-on 1ms linear var(--emg-d) both;
+}
+/* after the first ignition (and on every re-layout) the plates are just on */
+.eu-emg-wall[data-settled] .eu-emg-tile,
+.eu-emg-wall[data-settled] .eu-hex-plate {
+  animation: none;
+}
+.eu-emg-wall[data-settled] .eu-emg-tile {
+  opacity: var(--emg-hi);
+}
+.eu-emg-wall[data-settled]::before {
+  animation: none;
+  opacity: 1;
+}
+
+/* the full wall: breathe over four beats, or blink once every two beats
+   (the site's alarm beat, --eu-beat) */
+.eu-emg-wall[data-pulse="breathe"] {
+  animation: eu-emg-breathe calc(var(--eu-beat, 500ms) * 4) ease-in-out var(--emg-full) infinite alternate;
+}
+.eu-emg-wall[data-pulse="blink"] {
+  animation: eu-emg-blink calc(var(--eu-beat, 500ms) * 2) steps(1, end) var(--emg-full) infinite;
+}
+
+/* strobe (the default): once full, the whole wall cuts between lit and dark
+   with only the edges lit, twice a second (under the three-per-second
+   limit); nothing flashes white once it alternates */
+@property --emg-dark {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.eu-emg-wall[data-pulse="strobe"] {
+  animation: eu-emg-strobe var(--eu-beat, 500ms) linear var(--emg-full) infinite;
+}
+@keyframes eu-emg-strobe {
+  0%, 49.9% { --emg-dark: 0; }
+  50%, 100% { --emg-dark: 1; }
+}
+.eu-emg-wall[data-pulse="strobe"] .eu-hex-plate {
+  fill-opacity: calc(1 - var(--emg-dark) * 0.93);
+  stroke: var(--hex-fill);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.eu-emg-wall[data-pulse="strobe"] :is(.eu-hex-mark, .eu-hex-word) {
+  fill: color-mix(in srgb, var(--hex-fill) calc(var(--emg-dark) * 100%), var(--hex-ink));
+}
+.eu-emg-wall[data-pulse="strobe"] .eu-hex-grain {
+  opacity: calc(var(--hex-grain) * (1 - var(--emg-dark)));
+}
+.eu-emg-wall[data-pulse="strobe"] .eu-emg-tile {
+  filter: drop-shadow(0 0 7px var(--emg-bloom)) drop-shadow(0 0 calc(30px - var(--emg-dark) * 24px) var(--emg-bloom-far));
+}
+.eu-emg-wall[data-pulse="strobe"]::before {
+  filter: brightness(calc(1 - var(--emg-dark) * 0.85));
+}
+/* the strobing wall has no white at all: its tiles cut straight to lit,
+   without the overexposed pop the calmer pulses arrive with */
+.eu-emg-wall[data-pulse="strobe"] .eu-hex[data-ignite] .eu-hex-plate {
+  animation: none;
+}
+
+@keyframes eu-emg-on {
+  from { opacity: 0; }
+  to { opacity: var(--emg-hi); }
+}
+@keyframes eu-emg-haze {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* brightness only: the whole wall dims a touch and comes back; no tile
+   ever drops out */
+@keyframes eu-emg-breathe {
+  from { filter: brightness(1); }
+  to { filter: brightness(0.88); }
+}
+@keyframes eu-emg-blink {
+  0% { opacity: 1; }
+  62% { opacity: 0.22; }
+}
+
+/* ------------------------------------------------------ CRT: scan + vignette */
+.eu-emg-crt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 100% 95% at 55% 50%, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* -------------------------------------------------------------- the dock */
+/* the title, message and ACKNOWLEDGE, low and small, so the wall stays the
+   whole screen */
+.eu-emg-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  padding: 44px clamp(16px, 4vw, 40px) calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.78) 58%);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: eu-emg-dock 220ms cubic-bezier(0.23, 1, 0.32, 1) var(--emg-full) both;
+}
+@keyframes eu-emg-dock {
+  to { opacity: 1; transform: translateY(0); }
+}
+.eu-emg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.eu-emg-jp {
+  display: inline-block;
+  font: 800 24px/1 var(--eva-mincho), serif;
+  color: #ff6a55;
+  transform: scaleX(0.76);
+  transform-origin: left;
+  margin-right: -12px;
+}
+.eu-emg-title {
+  margin: 0;
+  font: 700 20px/1 var(--eva-telop), sans-serif;
+  letter-spacing: 0.08em;
+  color: #ff6a55;
+}
+.eu-emg-code {
+  font: 400 12px/1 var(--eva-mono), monospace;
+  letter-spacing: 0.06em;
+  color: #ffb3a6;
+}
+.eu-emg-msg {
+  flex: 1 1 260px;
+  margin: 0;
+  font: 400 12.5px/1.5 var(--eva-mono), monospace;
+  color: #ffe3dc;
+}
+.eu-emg-ack {
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------- reduced motion */
+/* the whole wall at once: no sweep, no strike, no breathing or blinking */
+@media (prefers-reduced-motion: reduce) {
+  .eu-emg { transition: none; }
+  .eu-emg-wall,
+  .eu-emg-wall::before,
+  .eu-emg-tile,
+  .eu-hex-plate,
+  .eu-emg-dock {
+    animation: none !important;
+  }
+  .eu-emg-tile { opacity: 1; }
+  .eu-emg-wall { --emg-dark: 0; }
+  .eu-emg-wall::before { opacity: 1; }
+  .eu-emg-dock { opacity: 1; transform: none; }
+}
+
+/* ============================================================================
+   FUI (colour + mono): the same wall, drawn thin. Mostly black, every tile a
+   hairline with a faint wash, a few tiles filled deeper, wide thin type,
+   almost no glow. Only --fx-* tokens, so mono comes for free.
+   ============================================================================ */
+.eu-shell[data-fui] .eu-emg {
+  background: var(--fx-ink);
+}
+.eu-shell[data-fui] .eu-emg::backdrop {
+  background: #000;
+}
+.eu-shell[data-fui] .eu-emg-wall::before {
+  background: radial-gradient(ellipse 65% 70% at 50% 48%, color-mix(in srgb, var(--fx-red-fill) 22%, transparent), transparent 75%);
+}
+.eu-shell[data-fui] .eu-emg-tile {
+  filter: none;
+}
+.eu-shell[data-fui] .eu-hex-grain {
+  opacity: calc(var(--hex-grain) * 0.6);
+}
+.eu-shell[data-fui] .eu-hex-plate {
+  animation: none;
+  fill: color-mix(in srgb, var(--fx-red-fill) 18%, transparent);
+  stroke: var(--fx-red);
+  stroke-width: 1px;
+  stroke-opacity: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+.eu-shell[data-fui] .eu-hex[data-lit] .eu-hex-plate {
+  fill: color-mix(in srgb, var(--fx-red-fill) 72%, transparent);
+  stroke-opacity: 1;
+}
+.eu-shell[data-fui] .eu-hex-mark {
+  fill: none;
+  stroke: var(--fx-red);
+  stroke-width: 1px;
+  stroke-opacity: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.eu-shell[data-fui] .eu-hex[data-lit] .eu-hex-mark {
+  fill: var(--fx-red);
+  fill-opacity: 0.85;
+  stroke: none;
+}
+.eu-shell[data-fui] .eu-hex-word {
+  fill: var(--fx-red);
+  font-family: var(--eva-wide), sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+}
+.eu-shell[data-fui] .eu-hex[data-lit] .eu-hex-word {
+  fill: var(--fx-white);
+}
+.eu-shell[data-fui] .eu-emg-wall[data-pulse="strobe"] .eu-hex-plate {
+  stroke: var(--fx-red);
+  stroke-width: 1px;
+}
+.eu-shell[data-fui] .eu-emg-wall[data-pulse="strobe"] .eu-hex-mark {
+  fill: none;
+}
+.eu-shell[data-fui] .eu-emg-wall[data-pulse="strobe"] .eu-hex[data-lit] .eu-hex-mark {
+  fill: var(--fx-red);
+  fill-opacity: calc(0.85 - var(--emg-dark) * 0.85);
+}
+.eu-shell[data-fui] .eu-emg-wall[data-pulse="strobe"] .eu-hex-word {
+  fill: var(--fx-red);
+}
+.eu-shell[data-fui] .eu-emg-wall[data-pulse="strobe"] .eu-hex[data-lit] .eu-hex-word {
+  fill: color-mix(in srgb, var(--fx-red) calc(var(--emg-dark) * 100%), var(--fx-white));
+}
+.eu-shell[data-fui] .eu-emg-crt {
+  background: radial-gradient(ellipse 95% 90% at 50% 48%, transparent 60%, rgba(0, 0, 0, 0.5) 100%);
+}
+.eu-shell[data-fui] .eu-emg-dock {
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fx-ink) 92%, transparent) 55%);
+}
+.eu-shell[data-fui] .eu-emg-jp {
+  font-size: 18px;
+  color: var(--fx-red);
+}
+.eu-shell[data-fui] .eu-emg-title {
+  font: 600 13px/1 var(--eva-wide), sans-serif;
+  letter-spacing: 0.03em;
+  color: var(--fx-red);
+}
+.eu-shell[data-fui] .eu-emg-code {
+  font-family: var(--eva-wide), sans-serif;
+  font-weight: 300;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: var(--fx-grey);
+}
+.eu-shell[data-fui] .eu-emg-msg {
+  font-family: var(--eva-wide), sans-serif;
+  font-weight: 300;
+  font-size: 12px;
+  color: var(--fx-white);
+}
+
+/* the hexagon's docs: a small cluster, flat-top neighbours */
+.eu-hex-cluster {
+  position: relative;
+  width: min(420px, 100%);
+  aspect-ratio: 420 / 372;
+}
+.eu-hex-cluster > .eu-hex {
+  position: absolute;
+  width: 47.6%;
+  height: auto;
+}
+.eu-hex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}

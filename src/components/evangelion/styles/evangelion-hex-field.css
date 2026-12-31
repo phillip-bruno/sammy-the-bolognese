@@ -1,0 +1,268 @@
+/* ============================================================================
+   A.T. FIELD HEXAGONAL MONITOR (Measured from taste/at-field)
+   ============================================================================ */
+.eu-atf {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid #e06a26;
+  background: #040807;
+  box-shadow: var(--eu-glow);
+  overflow: hidden;
+  user-select: none;
+}
+
+.eu-atf-band {
+  position: relative;
+  height: 32px;
+  flex: 0 0 auto;
+  border-top: 2px solid #f08724;
+  border-bottom: 2px solid #f08724;
+  background: repeating-linear-gradient(
+    -62deg,
+    #eaa626 0 13px,
+    #47190d 13px 25px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 10px rgba(240, 135, 36, 0.35);
+}
+
+.eu-atf-band-top {
+  border-top: 0;
+}
+
+.eu-atf-band-bot {
+  height: 28px;
+  border-bottom: 0;
+}
+
+.eu-atf-nameplate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 14px;
+  background: #3d0e0a;
+  border-inline: 2px solid #f08724;
+  box-shadow:
+    inset 4px 0 0 #3d0e0a,
+    inset -4px 0 0 #3d0e0a,
+    inset 6px 0 0 rgba(240, 135, 36, 0.85),
+    inset -6px 0 0 rgba(240, 135, 36, 0.85);
+}
+
+.eu-atf-nameplate span {
+  display: inline-block;
+  font: 800 17px/1 var(--eva-mincho), serif;
+  letter-spacing: 0.06em;
+  color: #f49058;
+  text-shadow: 0 0 8px rgba(240, 135, 36, 0.72);
+  transform: scaleX(0.92);
+}
+
+.eu-atf-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  aspect-ratio: 447 / 371;
+  min-height: 280px;
+  cursor: crosshair;
+  overflow: hidden;
+}
+
+.eu-atf-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Double-framed glowing amber operation callout plate */
+.eu-atf-plate-outer {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  width: min(76%, 320px);
+  padding: 4px;
+  border: 2px solid #f08724;
+  border-radius: 10px;
+  background: rgba(14, 6, 3, 0.56);
+  box-shadow:
+    0 0 14px rgba(240, 135, 36, 0.45),
+    inset 0 0 10px rgba(240, 135, 36, 0.18);
+  pointer-events: none;
+}
+
+.eu-atf-plate-inner {
+  border: 2px solid #f08724;
+  border-radius: 6px;
+  padding: 8px 12px 9px;
+  color: #f49058;
+  text-shadow: 0 0 8px rgba(240, 135, 36, 0.65);
+}
+
+.eu-atf-unit {
+  font: 700 clamp(22px, 3vw, 32px)/0.92 var(--eva-telop), sans-serif;
+  letter-spacing: 0.03em;
+  color: #ff9d4c;
+}
+
+.eu-atf-headline {
+  margin-top: 2px;
+  font: 500 clamp(17px, 2.4vw, 24px)/1 var(--eva-telop), sans-serif;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+
+.eu-atf-rule {
+  height: 2px;
+  margin: 5px 0 4px;
+  background: #f08724;
+  box-shadow: 0 0 6px rgba(240, 135, 36, 0.7);
+}
+
+.eu-atf-subline {
+  font: 500 clamp(11px, 1.5vw, 15px)/1.05 var(--eva-telop), sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* callouts in any mode: tags top left, the alarm plate top right */
+.eu-atf-spread {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 4.5% 5%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  color: #ff9a4a;
+  text-shadow: 0 0 6px rgba(240, 135, 36, 0.6);
+}
+.eu-atf-tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.eu-atf-tag {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 8px 4px;
+  border: 2px solid #f08724;
+  background: rgba(10, 4, 2, 0.62);
+  box-shadow: 0 0 10px rgba(240, 135, 36, 0.35);
+}
+.eu-atf-tag-code {
+  font: 600 clamp(9px, 1.1vw, 12px)/1 var(--eva-telop), sans-serif;
+  letter-spacing: 0.03em;
+}
+.eu-atf-tag-label {
+  font: 700 clamp(13px, 1.7vw, 19px)/1.05 var(--eva-telop), sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.eu-atf-alarm {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 3px 9px 2px;
+  border: 2px solid #f08724;
+  outline: 2px solid #f08724;
+  outline-offset: 3px;
+  background: rgba(10, 4, 2, 0.62);
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.4);
+}
+.eu-atf-alarm-line {
+  font: 600 clamp(9px, 1.1vw, 12px)/1.1 var(--eva-telop), sans-serif;
+  border-bottom: 2px solid #f08724;
+  padding-bottom: 2px;
+}
+.eu-atf-alarm-word {
+  font: 800 clamp(22px, 3.2vw, 36px)/0.95 var(--eva-telop), sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* EvaHexField: optional chrome. Base look lives in evangelion.css (.eu-atf). */
+.eu-shell .eu-atf[data-frame="none"] {
+  border: 0;
+  box-shadow: none;
+}
+
+/* a top band without a nameplate is a plain stripe, as thin as the bottom one */
+.eu-shell .eu-atf-band-top:empty {
+  height: 28px;
+}
+
+/* ---- A.T. field chrome: same bands, nameplate and callout, drawn thin ------ */
+.eu-shell[data-fui] .eu-atf {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.eu-shell[data-fui] .eu-atf-band {
+  border: 0;
+  border-block: 1px solid var(--fx-line-2);
+  background: repeating-linear-gradient(-62deg, var(--fx-yellow-mid) 0 1px, transparent 1px 10px);
+  box-shadow: none;
+}
+.eu-shell[data-fui] .eu-atf-nameplate {
+  background: var(--fx-card);
+  border-inline: 1px solid var(--fx-line-2);
+  box-shadow: none;
+}
+.eu-shell[data-fui] .eu-atf-nameplate span {
+  font-size: 14px;
+  color: var(--fx-yellow);
+  text-shadow: none;
+}
+.eu-shell[data-fui] .eu-atf-plate-outer {
+  border: 1px solid var(--fx-line-2);
+  background: color-mix(in srgb, var(--fx-card-2) 92%, transparent);
+  box-shadow: none;
+}
+.eu-shell[data-fui] .eu-atf-plate-inner {
+  border: 1px solid transparent;
+  color: var(--fx-yellow-mid);
+  text-shadow: none;
+}
+.eu-shell[data-fui] .eu-atf-unit {
+  font-size: clamp(22px, 3vw, 30px);
+  color: var(--fx-yellow);
+}
+.eu-shell[data-fui] .eu-atf-headline {
+  margin-top: 6px;
+  font-size: 9px;
+  color: var(--fx-white);
+}
+.eu-shell[data-fui] .eu-atf-subline {
+  font-size: 8px;
+  white-space: normal;
+}
+.eu-shell[data-fui] .eu-atf-rule {
+  height: 1px;
+  background: var(--fx-line-2);
+  box-shadow: none;
+}
+
+/* A.T. field "spread" tags: themed colours only */
+.eu-shell[data-fui] .eu-atf-spread {
+  color: var(--fx-yellow);
+  text-shadow: none;
+}
+.eu-shell[data-fui] :is(.eu-atf-tag, .eu-atf-alarm) {
+  border-color: var(--fx-yellow-mid);
+  outline-color: var(--fx-yellow-mid);
+  background: color-mix(in srgb, var(--fx-card, #18181b) 78%, transparent);
+  box-shadow: none;
+}
+.eu-shell[data-fui] .eu-atf-alarm-line {
+  border-color: var(--fx-yellow-mid);
+}

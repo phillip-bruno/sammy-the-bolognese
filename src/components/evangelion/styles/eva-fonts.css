@@ -1,0 +1,13 @@
+/* Not an EVA-UI file. See ../fonts.ts. */
+.eva-fonts {
+  --eva-mincho: "Shippori Mincho B1";
+  --eva-telop: "Barlow Condensed";
+  --eva-display: "League Gothic";
+  --eva-mono: "Share Tech Mono";
+  --eva-wide: "Archivo";
+  --eva-geist: "Geist";
+  --eva-geist-mono: "Geist Mono";
+  /* These styles are not used on this site, so we do not load their fonts. */
+  --eva-serif: Georgia;
+  --eva-type: "Courier New";
+}

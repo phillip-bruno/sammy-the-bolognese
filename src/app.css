@@ -1,0 +1,542 @@
+/* Site styles. The --eu-* tokens come from EVA-UI and change with the theme. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* ── Layout: header, stage and control bar fill the window, with no scroll ── */
+.console.eu-shell {
+  /* dvh is correct when the browser bars on a phone move */
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* In Original, small red text on black and dark text on red have too little
+   contrast. These values give 4.5:1 or more. */
+.console[data-theme="amber"] {
+  --eu-alert: #ff4a38;
+  --eu-alert-lift: #160201;
+}
+
+.console [hidden] {
+  display: none;
+}
+
+/* ── Header ── */
+.console-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 60px;
+  padding: 6px 12px;
+  padding-top: max(6px, env(safe-area-inset-top));
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  border-bottom: 2px solid var(--eu-border);
+  background: var(--eu-surface);
+}
+
+.console-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.paw-mark {
+  flex: none;
+  width: 44px;
+  fill: var(--eu-accent);
+}
+
+.paw-mark polygon {
+  fill: none;
+  stroke: var(--eu-accent);
+  stroke-width: 5;
+}
+
+.console-title h1 {
+  font: 700 24px/1 var(--eva-telop), sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--eu-accent);
+}
+
+.console-title p {
+  margin-top: 4px;
+  font: 400 12px/1.1 var(--eva-mono), monospace;
+  white-space: nowrap;
+  color: var(--eu-muted);
+}
+
+.console-title-jp {
+  font: 800 24px/1 var(--eva-mincho), serif;
+  white-space: nowrap;
+  color: var(--eu-ink);
+  transform: scaleX(0.76);
+  transform-origin: left;
+}
+
+.console-stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* .eu-shell is in the selector to override the padding of the Mono theme. */
+.console.eu-shell .console-stats .eu-sync-ro {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+}
+
+.console-stats .eu-sync-ro-v b {
+  font-size: 28px;
+}
+
+.stat-seen {
+  min-width: 150px;
+}
+
+.stat-seen .eu-progress {
+  margin-top: 3px;
+}
+
+.console-header .eu-seg {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+.console-header .eu-seg-item {
+  min-height: 30px;
+  text-transform: uppercase;
+}
+
+/* ── Stage ── */
+.stage {
+  flex: 1;
+  min-height: 0;
+  margin: 6px;
+  display: flex;
+}
+
+.collage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px; /* GAP in lib/layout.ts */
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+/* flex-grow is in proportion to the aspect ratio, so nothing is cropped. */
+.tile {
+  position: relative;
+  flex-basis: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--eu-surface-2);
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The frame is on top of the photo, so it does not change the tile shape. */
+.tile::before,
+.tile::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tile::before {
+  inset: 0;
+  border: 1px solid var(--eu-border);
+}
+
+/* Corner brackets on hover and focus */
+.tile::after {
+  --b: 3px;
+  --l: 22px;
+  inset: 8px;
+  opacity: 0;
+  scale: 1.04;
+  background:
+    linear-gradient(var(--eu-accent) 0 0) 0 0 / var(--l) var(--b),
+    linear-gradient(var(--eu-accent) 0 0) 0 0 / var(--b) var(--l),
+    linear-gradient(var(--eu-accent) 0 0) 100% 0 / var(--l) var(--b),
+    linear-gradient(var(--eu-accent) 0 0) 100% 0 / var(--b) var(--l),
+    linear-gradient(var(--eu-accent) 0 0) 0 100% / var(--l) var(--b),
+    linear-gradient(var(--eu-accent) 0 0) 0 100% / var(--b) var(--l),
+    linear-gradient(var(--eu-accent) 0 0) 100% 100% / var(--l) var(--b),
+    linear-gradient(var(--eu-accent) 0 0) 100% 100% / var(--b) var(--l);
+  background-repeat: no-repeat;
+  transition: opacity 120ms ease, scale 160ms var(--eu-ease-out);
+}
+
+.tile-tag {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  bottom: 16px;
+  padding: 4px 8px 3px;
+  border: 1.5px solid var(--eu-accent);
+  background: var(--eu-bg);
+  color: var(--eu-accent);
+  font: 700 13px/1 var(--eva-telop), sans-serif;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+.console .tile:focus-visible {
+  outline: 3px solid var(--eu-ink);
+  outline-offset: -3px;
+}
+
+.tile:focus-visible::after,
+.tile:focus-visible .tile-tag {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: hover) {
+  .tile:hover::after,
+  .tile:hover .tile-tag {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.play-mark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 72px;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6));
+}
+
+.play-mark polygon {
+  fill: rgba(6, 4, 5, 0.72);
+  stroke: var(--eu-accent);
+  stroke-width: 4;
+}
+
+.play-mark path {
+  fill: var(--eu-accent);
+}
+
+/* ── Control bar ── */
+.control-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 5px 12px;
+  padding-bottom: max(5px, env(safe-area-inset-bottom));
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  border-top: 2px solid var(--eu-border);
+  background: var(--eu-surface);
+}
+
+.countdown {
+  --cd-col: var(--eu-muted);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--cd-col);
+}
+
+[data-playing] .countdown {
+  --cd-col: var(--eu-accent);
+}
+
+.countdown-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font: 700 12px/1 var(--eva-telop), sans-serif;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.countdown-label [lang="ja"] {
+  font: 800 14px/1 var(--eva-mincho), serif;
+  letter-spacing: 0;
+}
+
+.countdown-digits {
+  height: 40px;
+}
+
+.control-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.control-buttons .eu-btn {
+  min-height: 44px;
+  padding-inline: 20px;
+  font-size: 16px;
+}
+
+.btn-icon {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+/* ── Panels ── */
+.panel {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  margin: auto;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.panel .eu-atf-stage {
+  max-height: 50dvh;
+}
+
+.panel .eu-monolith-card {
+  width: 240px;
+  min-height: 240px;
+}
+
+.panel p {
+  font: 400 15px/1.55 var(--eva-mono), monospace;
+}
+
+.panel code {
+  color: var(--eu-accent);
+}
+
+.panel .eu-btn {
+  min-height: 44px;
+  padding-inline: 22px;
+  font-size: 16px;
+}
+
+/* ── Viewer ── */
+.console .viewer {
+  /* the space for the head, the foot and the frame */
+  --chrome: 148px;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.viewer-head,
+.viewer-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+}
+
+.viewer-head {
+  border-bottom: 2px solid var(--eu-border);
+}
+
+.console .viewer .eu-dialog-title {
+  margin: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.viewer .eu-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* The head must stay on one line, because --chrome has a fixed height. */
+.viewer-head .eu-sync-plate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer-close {
+  flex: none;
+  margin-left: auto;
+}
+
+/* As large as the window permits, at the true shape of the photo */
+.viewer-media {
+  width: min(calc(100vw - 30px), calc((100dvh - var(--chrome)) * var(--ar)));
+  min-width: min(100%, 340px);
+  height: min(calc((100vw - 30px) / var(--ar)), calc(100dvh - var(--chrome)));
+  margin-inline: auto;
+  background: #000;
+}
+
+.viewer-media :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.viewer-foot {
+  justify-content: space-between;
+  border-top: 2px solid var(--eu-border);
+}
+
+.viewer-count {
+  margin-inline: auto;
+  font: 400 15px/1 var(--eva-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Smaller windows ── */
+@media (max-width: 1180px) {
+  .console-title-jp,
+  .stat-units {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .console-stats .eu-sync-plate {
+    display: none;
+  }
+}
+
+/* A phone, or a phone on its side: one line for the header */
+@media (max-width: 699px), (max-height: 480px) {
+  .console-header {
+    gap: 12px;
+    min-height: 46px;
+    padding-block: 4px;
+    padding-top: max(4px, env(safe-area-inset-top));
+  }
+
+  .paw-mark {
+    width: 32px;
+  }
+
+  .console-title p,
+  .stat-seen .eu-progress,
+  .stat-seen .eu-sync-ro-k {
+    display: none;
+  }
+
+  .console-title h1 {
+    font-size: 20px;
+  }
+
+  .stat-seen {
+    min-width: 0;
+  }
+
+  .console-stats .eu-sync-ro-v b {
+    font-size: 24px;
+  }
+
+  .control-bar {
+    min-height: 52px;
+    padding-block: 3px;
+    padding-bottom: max(3px, env(safe-area-inset-bottom));
+  }
+
+  .control-buttons .eu-btn {
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 479px) {
+  .title-rest,
+  .countdown-label,
+  .viewer-head [lang="ja"] {
+    display: none;
+  }
+
+  .countdown-digits {
+    height: 34px;
+  }
+}
+
+@media (max-width: 359px) {
+  .control-bar {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .countdown-digits {
+    height: 28px;
+  }
+
+  .control-buttons {
+    gap: 6px;
+  }
+
+  .btn-icon {
+    display: none;
+  }
+
+  .control-buttons .eu-btn {
+    padding-inline: 9px;
+  }
+}
+
+/* ── Motion: decoration moves only if the visitor permits it ── */
+@media (prefers-reduced-motion: no-preference) {
+  .tile {
+    animation: tile-in 260ms var(--eu-ease-out) calc(var(--i) * 60ms) backwards;
+  }
+
+  @keyframes tile-in {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile::after {
+    transition: none;
+  }
+}
