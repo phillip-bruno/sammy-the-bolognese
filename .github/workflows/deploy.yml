@@ -1,0 +1,70 @@
+name: Deploy site
+
+# Tests and builds the site, then publishes dist/ to GitHub Pages.
+# In the repository settings, the Pages source must be "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!images/**'        # new photos: wait for "Build gallery" (see below)
+      - '!images.json'
+      - '!og-image.jpg'
+      - '!**.md'
+
+  # "Build gallery" pushes its files with GITHUB_TOKEN, and such a push does not
+  # start other workflows. Start here when it is complete.
+  workflow_run:
+    workflows: [Build gallery]
+    types: [completed]
+    branches: [main]
+
+  # In a pull request, only do the checks. Do not publish.
+  pull_request:
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # After "Build gallery", get the commit that it made.
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

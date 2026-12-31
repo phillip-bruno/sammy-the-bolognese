@@ -1,0 +1,148 @@
+/* EVA-UI · TELEMETRY GAUGES
+   EvaProgress, EvaMeter and EvaLevelBars. They reuse the original classes
+   (.eu-progress, .eu-prog-*, .eu-life-*, .eu-safety-line) so the Original
+   theme reads exactly as before; this file only adds tones, sizes, the
+   optional box, ticks, segments and threshold marks. */
+
+/* ---- tones: one colour per tone, per theme --------------------------------- */
+.eu-mtr {
+  --mtr-mint: var(--eu-mint);
+  --mtr-amber: var(--eu-accent);
+  --mtr-red: var(--eu-alert);
+  --mtr-grey: var(--eu-muted);
+  --mtr-c: var(--mtr-mint);
+}
+.eu-shell[data-fui] .eu-mtr {
+  --mtr-mint: var(--fx-yellow);
+  --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
+  --mtr-red: var(--fx-red);
+  --mtr-grey: var(--fx-grey-mid);
+}
+/* mono: no hue, a luminance ramp (as the bar chart reads) */
+.eu-shell[data-theme="mono"] .eu-mtr {
+  --mtr-mint: #9c9c9c;
+  --mtr-amber: #c8c8c8;
+  --mtr-red: #ffffff;
+  --mtr-grey: #4a4a4a;
+}
+.eu-mtr[data-tone="amber"], .eu-mtr [data-tone="amber"] { --mtr-c: var(--mtr-amber); }
+.eu-mtr[data-tone="red"], .eu-mtr [data-tone="red"] { --mtr-c: var(--mtr-red); }
+.eu-mtr[data-tone="grey"], .eu-mtr [data-tone="grey"] { --mtr-c: var(--mtr-grey); }
+.eu-mtr[data-tone="mint"], .eu-mtr [data-tone="mint"] { --mtr-c: var(--mtr-mint); }
+
+.eu-mtr .eu-mtr-fill { background: var(--mtr-c); }
+.eu-mtr-val { margin-inline-start: auto; }
+
+/* ---- the optional framed box ----------------------------------------------- */
+.eu-mtr-box.eu-life-box { padding: 12px 14px 14px; }
+.eu-shell[data-fui] .eu-mtr-box.eu-life-box { padding: 16px 20px 18px; }
+
+/* ---- sizes ----------------------------------------------------------------- */
+.eu-mtr .eu-prog-track[data-size="sm"] { height: 6px; }
+.eu-mtr .eu-prog-track[data-size="lg"] { height: 18px; }
+.eu-shell[data-fui] .eu-mtr .eu-prog-track[data-size="sm"] { height: 4px; }
+.eu-shell[data-fui] .eu-mtr .eu-prog-track[data-size="sm"] .eu-prog-fill { height: 2px; }
+.eu-shell[data-fui] .eu-mtr .eu-prog-track[data-size="lg"] { height: 10px; }
+.eu-shell[data-fui] .eu-mtr .eu-prog-track[data-size="lg"] .eu-prog-fill { height: 8px; }
+
+/* ---- indeterminate progress: a short block that sweeps the track ----------- */
+.eu-mtr .eu-prog-track[data-indeterminate] { overflow: hidden; }
+.eu-mtr .eu-mtr-fill[data-indeterminate] {
+  width: 32%;
+  animation: eu-mtr-sweep 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes eu-mtr-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(320%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eu-mtr .eu-mtr-fill[data-indeterminate] {
+    width: 100%;
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* ---- meter: rail (track + threshold marks) and ticks ----------------------- */
+.eu-mtr-rail { position: relative; width: 100%; }
+.eu-mtr-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--eu-ink);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.eu-shell[data-fui] .eu-mtr-mark { width: 1px; margin-inline-start: 0; background: var(--fx-white); opacity: 0.55; }
+
+.eu-mtr-ticks { position: relative; height: 5px; margin-top: -2px; }
+.eu-mtr-tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: var(--eu-border);
+}
+.eu-mtr-tick[data-major] { height: 140%; }
+.eu-mtr-tick:last-child { transform: translateX(-100%); }
+.eu-shell[data-fui] .eu-mtr-tick { background: var(--fx-grey-mid); }
+
+/* ---- meter: segmented cells ------------------------------------------------ */
+.eu-mtr-cells {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  width: 100%;
+  height: 12px;
+}
+.eu-mtr-cells[data-size="sm"] { height: 6px; gap: 2px; }
+.eu-mtr-cells[data-size="lg"] { height: 18px; }
+.eu-mtr-cell { background: color-mix(in srgb, var(--mtr-c) 12%, var(--eu-bg)); }
+.eu-mtr-cell[data-lit] { background: var(--mtr-c); }
+.eu-shell[data-fui] .eu-mtr-cells { height: 8px; }
+.eu-shell[data-fui] .eu-mtr-cells[data-size="sm"] { height: 4px; }
+.eu-shell[data-fui] .eu-mtr-cells[data-size="lg"] { height: 14px; }
+.eu-shell[data-fui] .eu-mtr-cell {
+  border: 1px solid var(--fx-grey-dim);
+  background: transparent;
+}
+.eu-shell[data-fui] .eu-mtr-cell[data-lit] {
+  border-color: var(--mtr-c);
+  background: color-mix(in srgb, var(--mtr-c) 45%, transparent);
+}
+
+/* ---- level bars ------------------------------------------------------------ */
+.eu-mtr-lb { display: flex; flex-direction: column; width: 100%; }
+.eu-mtr-lb > .eu-life-head { gap: 12px; }
+.eu-mtr-lb-plot {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+}
+.eu-mtr-lb-labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+  margin-top: 6px;
+  text-align: center;
+}
+.eu-mtr-lb .eu-safety-line {
+  top: auto;
+  transform: translateY(50%);
+  pointer-events: none;
+}
+/* an explicit tone beats the default lit colour, in every theme */
+.eu-shell .eu-mtr-lb .eu-life-segs .eu-life-seg[data-lit="true"][data-tone] {
+  background: var(--mtr-c);
+}
+.eu-shell[data-fui] .eu-mtr-lb .eu-life-segs .eu-life-seg[data-lit="true"][data-tone] {
+  border-color: var(--mtr-c);
+  background: color-mix(in srgb, var(--mtr-c) 42%, transparent);
+}
+.eu-mtr-lb .eu-life-lbl[data-tone] { color: var(--mtr-c); }

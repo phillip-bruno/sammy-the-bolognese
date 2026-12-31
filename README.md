@@ -6,56 +6,94 @@ Live at [phillip-bruno.github.io/sammy-the-bolognese](https://phillip-bruno.gith
 
 ## Adding photos
 
-Drop image or video files into `images/` and commit. That's the whole job —
-there is no list to update anywhere.
+Put image or video files in `images/` and commit to `main`. That is the full
+procedure. You do not update a list.
 
-On push, the **Build gallery** workflow regenerates:
+After a push, the **Build gallery** workflow makes these files again:
 
 | File | What it's for |
 | --- | --- |
 | `images.json` | The manifest the page reads: filenames, dimensions, media type |
-| `images/thumbs/*-600.webp`, `*-1200.webp` | Tile-sized renditions, picked per screen |
+| `images/thumbs/*-600.webp`, `*-1200.webp` | Small copies for the tiles |
 | `images/thumbs/*-web.mp4` | H.264 copies of videos (phones record HEVC, which many browsers can't play) |
 | `images/thumbs/*-poster.jpg` | Poster frames for videos |
 | `og-image.jpg` | 1200×630 preview shown when the link is shared |
 
 Supported: `.jpg` `.jpeg` `.png` `.webp` `.gif` `.avif` `.mp4` `.webm` `.mov`.
-Phone rotation (EXIF / video rotation metadata) is baked in, so sideways
-photos come out the right way up. Derived files for anything you delete
-from `images/` are removed on the next build.
+The build applies the rotation data from the phone, so photos show the correct
+way up. If you delete a file from `images/`, the next build removes its derived
+files.
 
-## Running the build locally
+When **Build gallery** is complete, the **Deploy site** workflow publishes the
+site.
+
+## Run the site on your computer
+
+You must have Node.js 22.12 or newer.
 
 ```sh
-pip install -r requirements.txt   # plus ffmpeg (with zscale for HDR) if there are videos
+npm ci
+npm run dev         # development server
+npm test            # unit tests
+npm run typecheck
+npm run build       # writes the site to dist/
+```
+
+To make the gallery files again:
+
+```sh
+pip install -r requirements.txt   # also install ffmpeg (with zscale for HDR) if there are videos
 python scripts/build_gallery.py
 ```
 
-It only rebuilds files whose source is newer, so re-running is cheap.
+The script processes only files with a newer source, so you can run it again
+quickly.
 
 ## How the page works
 
-`index.html` is the whole site — no build step, no dependencies, no framework.
+The site is a React app, and Vite builds it. The console look comes from
+[EVA-UI](https://www.ff.bio/ui/evangelion) (MIT license).
 
-- Photos are laid out in **justified rows**: each tile grows in proportion to
-  its aspect ratio, so every photo appears at its true shape and nothing is
-  cropped. Roughly 95% of this collection is portrait, which the old fixed
-  grid handled badly.
-- Tile count follows the viewport — 2 on a phone, up to 8 on a large display.
-- The next set is preloaded during the idle window, so shuffles are instant.
-- Videos show a poster frame in the grid and only download when opened. The
-  viewer plays the H.264 copy: capped at 1080p and 60fps, HDR tone-mapped to
-  SDR, and stripped of metadata.
-- If `images.json` is missing, the page falls back to the GitHub Contents API
-  so it still works before the first build runs.
+| Path | Content |
+| --- | --- |
+| `src/lib/` | Logic without UI: media list, photo deck, layout, slideshow clock |
+| `src/hooks/` | Connects the logic to React |
+| `src/components/` | The screen: header, stage, control bar, viewer, panels |
+| `src/components/evangelion/` | Files copied from EVA-UI. Read `NOTICE.md` before you change them |
+| `src/app.css` | Site styles |
+
+- **Justified rows:** the width of each tile is in proportion to the shape of
+  its photo. Thus no photo is cropped.
+- **Number of tiles:** 2 on a phone, and up to 8 on a large display.
+- **Photo deck:** each photo shows one time before a photo shows again. The
+  browser remembers the position in the deck.
+- **Preload:** the page loads the next set early, so a shuffle is immediate.
+- **Videos:** the grid shows only a poster frame. The video loads when you open
+  it. The viewer plays the H.264 copy, which has no metadata.
+- **Log date:** the viewer reads the date from the filename. For Signal and
+  WhatsApp files, this is the save date and not the capture date.
+- **Sync rank:** a file with a name such as `s_rank_crop.jpg` (S, or A to E)
+  shows a rank in the viewer.
+- **Themes:** Original and Mono. The browser remembers your selection.
+- **Fallback:** if `images.json` is missing, the page uses the GitHub Contents
+  API.
+
+## Deployment
+
+**Deploy site** runs the tests, builds the site and publishes `dist/` to GitHub
+Pages. In the repository settings, the Pages source must be **GitHub Actions**.
+
+GitHub Pages permits a maximum site size of 1 GB. The original photos and videos
+are part of the site.
 
 ## Keyboard
 
 | Key | Action |
 | --- | --- |
-| `Tab` / `Enter` | Move between photos, open one |
-| `←` `→` | Previous / next photo in the viewer |
+| `Tab` / `Enter` | Move between photos, open a photo |
+| `←` `→` | Previous or next photo in the viewer |
 | `Esc` | Close the viewer |
+| `↑` `↑` `↓` `↓` `←` `→` `←` `→` `B` `A` | Classified |
 
-The slideshow starts paused for anyone whose system asks for reduced motion,
-and can always be stopped with the pause button.
+If the system asks for reduced motion, the slideshow starts paused. You can
+always stop it with the pause button.
